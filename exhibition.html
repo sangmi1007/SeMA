@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소개 | 서울시립미술관</title>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/about.css">
+    <link rel="stylesheet" href="css/exhibition.css">
+    <link rel="icon" href="images/favicon.png" type="image/png">
+</head>
+
+<body>
+
+    <!-- 상단 유틸 헤더 (비고정) -->
+    <div class="util-bar">
+        <ul class="util-list">
+            <li><a href="#">로그인</a></li>
+            <li><a href="#">검색</a></li>
+            <li><a href="#">사이트맵</a></li>
+            <li><a href="#">EN</a></li>
+        </ul>
+    </div>
+
+    <!-- 메인 투명 헤더 (고정) -->
+    <header class="header is-black" id="header">
+        <a href="index.html" class="logo">
+            <img src="images/logo.svg" alt="서울시립미술관 Seoul Museum of Art">
+        </a>
+        <nav class="gnb">
+            <ul>
+                <li><a href="about.html">소개</a></li>
+                <li><a href="exhibition.html" class="is-active">전시</a></li>
+                <li><a href="#">교육 이벤트</a></li>
+                <li><a href="#">소장품과 미술연구</a></li>
+                <li><a href="#">서울미디어시티비엔날레</a></li>
+                <li><a href="#">서울사진축제</a></li>
+                <li><a href="#">방문하기</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="expage">
+
+        <!-- 필터 상자 (필터 보기를 누르면 열려요) -->
+        <section class="filter" id="filterPanel" aria-label="필터" hidden>
+            <div class="filter__top">
+                <h2 class="filter__title">필터 보기</h2>
+                <button class="filter__close" id="filterClose" type="button" aria-label="필터 닫기"></button>
+            </div>
+
+            <div class="filter__cols">
+
+                <!-- 1열 : 어디서 / 누가 -->
+                <div class="filter__col">
+                    <fieldset class="fgroup">
+                        <legend class="fgroup__label">어디서</legend>
+                        <label class="chk"><input type="checkbox" name="where" value="all" data-all checked><i
+                                class="chk__box"></i><span>모든 분관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="online" checked><i
+                                class="chk__box"></i><span>온라인</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="seosomun" checked><i
+                                class="chk__box"></i><span>서울시립미술관 서소문본관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="bukseoul" checked><i
+                                class="chk__box"></i><span>서울시립 북서울미술관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="seoseoul" checked><i
+                                class="chk__box"></i><span>서울시립 서서울미술관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="namseoul" checked><i
+                                class="chk__box"></i><span>서울시립 남서울미술관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="photo" checked><i
+                                class="chk__box"></i><span>서울시립 사진미술관</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="archive" checked><i
+                                class="chk__box"></i><span>서울시립 미술아카이브</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="nanji" checked><i
+                                class="chk__box"></i><span>서울시립 난지미술창작스튜디오</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="paik" checked><i
+                                class="chk__box"></i><span>서울시립 백남준을 기억하는 집</span></label>
+                        <label class="chk"><input type="checkbox" name="where" value="etc" checked><i
+                                class="chk__box"></i><span>기타</span></label>
+                    </fieldset>
+
+                    <fieldset class="fgroup">
+                        <legend class="fgroup__label">누가</legend>
+                        <label class="chk"><input type="checkbox" name="who" value="all" data-all checked><i
+                                class="chk__box"></i><span>모두</span></label>
+                        <label class="chk"><input type="checkbox" name="who" value="child" checked><i
+                                class="chk__box"></i><span>어린이</span></label>
+                        <label class="chk"><input type="checkbox" name="who" value="teen" checked><i
+                                class="chk__box"></i><span>청소년</span></label>
+                        <label class="chk"><input type="checkbox" name="who" value="adult" checked><i
+                                class="chk__box"></i><span>성인</span></label>
+                    </fieldset>
+                </div>
+
+                <!-- 2열 : 무엇을 / 키워드 -->
+                <div class="filter__col">
+                    <fieldset class="fgroup">
+                        <legend class="fgroup__label">무엇을</legend>
+                        <label class="chk"><input type="checkbox" name="what" value="exhibition" checked><i
+                                class="chk__box"></i><span>전시</span></label>
+                        <label class="chk"><input type="checkbox" name="what" value="program" data-parent><i
+                                class="chk__box"></i><span>교육프로그램</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>미술아카데미 ⓘ</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>찾아오는 퍼블릭 프로그램 ⓘ</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>시민큐레이터 양성교육 ⓘ</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>사진아카데미 ⓘ</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>도슨트양성교육 ⓘ</span></label>
+                        <label class="chk chk--sub"><input type="checkbox" name="what" value="program" data-child><i
+                                class="chk__box"></i><span>예술가의 런치박스 ⓘ</span></label>
+                        <label class="chk"><input type="checkbox" name="what" value="culture"><i
+                                class="chk__box"></i><span>문화행사</span></label>
+                        <label class="chk"><input type="checkbox" name="what" value="biennale"><i
+                                class="chk__box"></i><span>서울미디어시티비엔날레</span></label>
+                        <label class="chk"><input type="checkbox" name="what" value="photofest"><i
+                                class="chk__box"></i><span>서울사진축제</span></label>
+                    </fieldset>
+
+                    <div class="fgroup">
+                        <label class="fgroup__label" for="keyword">키워드</label>
+                        <div class="keyword">
+                            <input class="keyword__input" id="keyword" type="text" placeholder="제목 또는 작가명"
+                                autocomplete="off">
+                            <button class="keyword__btn" id="applyBtn" type="button">조회하기</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3열 : 언제 -->
+                <div class="filter__col">
+                    <fieldset class="fgroup">
+                        <legend class="fgroup__label">언제</legend>
+                        <label class="chk"><input type="radio" name="when" value="all"><i
+                                class="chk__box"></i><span>전체기간</span></label>
+                        <label class="chk"><input type="radio" name="when" value="current" checked><i
+                                class="chk__box"></i><span>현재</span></label>
+                        <label class="chk"><input type="radio" name="when" value="upcoming"><i
+                                class="chk__box"></i><span>예정</span></label>
+                        <label class="chk"><input type="radio" name="when" value="past"><i
+                                class="chk__box"></i><span>과거</span></label>
+                        <label class="chk"><input type="radio" name="when" value="custom"><i
+                                class="chk__box"></i><span>직접입력</span></label>
+
+                        <div class="daterow">
+                            <input class="daterow__input" id="dateFrom" type="text" inputmode="numeric" maxlength="8"
+                                placeholder="YYYYMMDD" aria-label="시작일" disabled>
+                            <span>부터</span>
+                        </div>
+                        <div class="daterow">
+                            <input class="daterow__input" id="dateTo" type="text" inputmode="numeric" maxlength="8"
+                                placeholder="YYYYMMDD" aria-label="종료일" disabled>
+                            <span>까지</span>
+                        </div>
+                    </fieldset>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 왼쪽 : 필터 버튼 + 선택한 조건 / 오른쪽 : 전시 목록 -->
+        <div class="exlist">
+
+            <aside class="exside">
+                <button class="fbtn" id="filterOpen" type="button" aria-expanded="false" aria-controls="filterPanel">
+                    <span>필터 보기</span>
+                    <i class="fbtn__arrow" aria-hidden="true"></i>
+                </button>
+                <ul class="chips" id="chips" aria-label="선택한 조건"></ul>
+            </aside>
+
+            <div class="exgrid" id="exGrid">
+
+                <article class="excard" data-place="seoseoul" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-11-05" data-end="2027-02-28">
+                    <a class="excard__media" href="exhibition-view.html?id=1"
+                        aria-label="서서울미술관 뉴미디어 신진작가전 《탈피하지 못하는 뱀은》 자세히 보기">
+                        <img src="images/exhibition-1.jpg" alt="탈피하지 못하는 뱀은">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=1">서서울미술관 뉴미디어 신진작가전 《탈피하지 못하는
+                                뱀은》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립서서울미술관</p>
+                        <p class="excard__date">2026/11/05~2027/02/28</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="photo" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-10-28" data-end="2026-12-20">
+                    <a class="excard__media" href="exhibition-view.html?id=2"
+                        aria-label="포토 디스커버리 프로젝트 《기계적 시선: 접촉하여 보기》 자세히 보기">
+                        <img src="images/exhibition-6.jpg" alt="기계적 시선: 접촉하여 보기">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=2">포토 디스커버리 프로젝트 《기계적 시선: 접촉하여
+                                보기》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 사진미술관</p>
+                        <p class="excard__date">2026/10/28~2026/12/20</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="photo" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-10-28" data-end="2026-12-20">
+                    <a class="excard__media" href="exhibition-view.html?id=3" aria-label="《린 허쉬만 리슨: 나의 [나]들》 자세히 보기">
+                        <img src="images/exhibition-3.jpg" alt="">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=3">《린 허쉬만 리슨: 나의 [나]들》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 사진미술관</p>
+                        <p class="excard__date">2026/10/28~2026/12/20</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="etc" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-10-15" data-end="2026-11-29">
+                    <a class="excard__media" href="exhibition-view.html?id=4"
+                        aria-label="자치구 협력전시 《SeMA Collection: 시선의 결》 자세히 보기">
+                        <img src="images/exhibition-4.jpg" alt="">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=4">자치구 협력전시 《SeMA Collection: 시선의
+                                결》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">노원아트뮤지엄</p>
+                        <p class="excard__date">2026/10/15~2026/11/29</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="archive" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-08-27" data-end="2027-02-14">
+                    <a class="excard__media" href="exhibition-view.html?id=5" aria-label="《오윤》 자세히 보기">
+                        <img src="images/exhibition-8.jpg" alt="오윤">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=5">《오윤》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 미술아카이브</p>
+                        <p class="excard__date">2026/08/27~2027/02/14</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="bukseoul" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-06-25" data-end="2027-04-11">
+                    <a class="excard__media" href="exhibition-view.html?id=6"
+                        aria-label="유휴공간 전시《보편타당한 당신 — 심이다은》 자세히 보기">
+                        <img src="images/exhibition-10.jpg" alt="보편타당한 당신">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=6">유휴공간 전시《보편타당한 당신 — 심이다은》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 북서울미술관</p>
+                        <p class="excard__date">2026/06/25~2027/04/11</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="bukseoul" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-06-11" data-end="2027-05-16">
+                    <a class="excard__media" href="exhibition-view.html?id=7" aria-label="《권병준: 내 마음속에 너는》 자세히 보기">
+                        <img src="images/exhibition-9.jpg" alt="《권병준: 내 마음속에 너는》">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=7">《권병준: 내 마음속에 너는》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 북서울미술관</p>
+                        <p class="excard__date">2026/06/11~2027/05/16</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="bukseoul" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2026-04-02" data-end="2027-05-30">
+                    <a class="excard__media" href="exhibition-view.html?id=8"
+                        aria-label="유휴공간 프로젝트전시 《몸을 위한 간주곡 — 소목장세미》 자세히 보기">
+                        <img src="images/exhibition-4.jpg" alt="《몸을 위한 간주곡 — 소목장세미》">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=8">유휴공간 프로젝트전시 《몸을 위한 간주곡 —
+                                소목장세미》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 북서울미술관</p>
+                        <p class="excard__date">2026/04/02~2027/05/30</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="seosomun" data-kind="exhibition" data-who="child teen adult"
+                    data-start="2025-08-13" data-end="2026-12-31">
+                    <a class="excard__media" href="exhibition-view.html?id=9"
+                        aria-label="SeMA 공용공간 프로젝트 《영원히 교차하는 춤》 자세히 보기">
+                        <img src="images/exhibition-11.jpg" alt="영원히 교차하는 춤">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=9">SeMA 공용공간 프로젝트 《영원히 교차하는 춤》</a>
+                        </h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 서소문본관</p>
+                        <p class="excard__date">2025/08/13~2026/12/31</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="paik" data-kind="exhibition" data-who="child teen adult">
+                    <a class="excard__media" href="exhibition-view.html?id=10" aria-label="《메가트론 랩소디》 자세히 보기">
+                        <img src="images/exhibition-2.jpg" alt="메가트론 랩소디">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=10">《메가트론 랩소디》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 백남준을 기억하는 집</p>
+                        <p class="excard__date">상시</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="seosomun" data-kind="exhibition" data-who="child teen adult">
+                    <a class="excard__media" href="exhibition-view.html?id=11"
+                        aria-label="천경자 탄생 100주년 기념 《영혼을 울리는 바람을 향하여》 자세히 보기">
+                        <img src="images/exhibition-12.jpg" alt="영혼을 울리는 바람을 향하여">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=11">천경자 탄생 100주년 기념 《영혼을 울리는 바람을
+                                향하여》</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립미술관 서소문본관</p>
+                        <p class="excard__date">상시</p>
+                    </div>
+                </article>
+
+                <article class="excard" data-place="namseoul" data-kind="exhibition" data-who="child teen adult">
+                    <a class="excard__media" href="exhibition-view.html?id=12" aria-label="권진규의 영원한 집 자세히 보기">
+                        <img src="images/exhibition-13.jpg" alt="권진규의 영원한 집">
+                        <span class="excard__view">View</span>
+                    </a>
+                    <div class="excard__info">
+                        <h3 class="excard__title"><a href="exhibition-view.html?id=12">권진규의 영원한 집</a></h3>
+                        <p class="excard__type">전시</p>
+                        <p class="excard__place">서울시립 남서울미술관</p>
+                        <p class="excard__date">상시</p>
+                    </div>
+                </article>
+
+            </div>
+
+            <p class="exempty" id="exEmpty" hidden>조건에 맞는 전시가 없습니다.</p>
+        </div>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer" data-header="white">
+        <div class="footer__inner">
+            <ul class="footer__sns">
+                <li><a href="#" aria-label="페이스북"><img src="images/sns-facebook.svg" alt=""></a></li>
+                <li><a href="#" aria-label="X(트위터)"><img src="images/sns-x.svg" alt=""></a></li>
+                <li><a href="#" aria-label="인스타그램"><img src="images/sns-instagram.svg" alt=""></a></li>
+                <li><a href="#" aria-label="유튜브"><img src="images/sns-youtube.svg" alt=""></a></li>
+                <li><a href="#" aria-label="카카오채널"><img src="images/sns-kakao.svg" alt=""></a></li>
+                <li><a href="#" aria-label="블로그"><img src="images/sns-blog.svg" alt=""></a></li>
+            </ul>
+
+            <address class="footer__info">
+                <p>(주소)서울 중구 덕수궁길 61 (대표자)최은주 (사업자등록번호)101-83-02866</p>
+                <p>(대표번호)02-2124-8800, 02-120 (직원찾기)<a href="#">직원 및 연락처</a></p>
+            </address>
+
+            <div class="footer__bottom">
+                <a href="#" class="footer__logo">
+                    <img src="images/footer-logo.svg" alt="서울시립미술관 Seoul Museum of Art">
+                </a>
+                <img class="footer__wa" src="images/wa-mark.svg" alt="웹 접근성 품질인증 마크">
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/exhibition.js"></script>
+</body>
