@@ -1,0 +1,2205 @@
+@charset "UTF-8";
+
+/* =========================================================
+   서울시립미술관 메인페이지
+   기준: 1920 x 1080 / margin 240 / gutter 24 / 12 columns
+   ========================================================= */
+
+/* ---------- 변수 ---------- */
+:root {
+  --margin: 240px;
+  --gutter: 24px;
+  --cols: 12;
+
+  --util-h: 36px;
+  /* 상단 유틸 헤더 높이 */
+  --header-h: 90px;
+  /* 메인 투명 헤더 높이 */
+
+  --banner-w: 1380px;
+  /* 메인배너 이미지 가로 */
+  --banner-h: 1090px;
+  /* 메인배너 이미지 세로 */
+}
+
+/* ---------- 리셋 ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Pretendard', sans-serif;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+}
+
+
+/* =========================================================
+   상단 유틸 헤더 (비고정)
+   ========================================================= */
+.util-bar {
+  height: var(--util-h);
+  padding: 0 190px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #fff;
+  color: #000;
+}
+
+.util-list {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   메인 투명 헤더 (고정)
+   - 로고: 왼쪽 / gnb: 화면 정중앙
+   ========================================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  margin-bottom: calc(var(--header-h) * -1);
+  /* 히어로가 헤더 뒤로 겹침 */
+  padding: 0 36px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  /* 가운데 칸 = 정중앙 */
+  align-items: center;
+  background: transparent;
+  color: #fff;
+  transition: color 0.3s;
+}
+
+.header.is-white {
+  color: #fff;
+}
+
+.header.is-black {
+  color: #000;
+}
+
+.logo {
+  justify-self: start;
+}
+
+.logo img {
+  height: 36px;
+  transition: filter 0.3s;
+}
+
+.header.is-black .logo img {
+  filter: invert(1);
+  /* logo.svg가 흰색일 때 */
+}
+
+.gnb {
+  grid-column: 2;
+}
+
+.gnb ul {
+  display: flex;
+  gap: 56px;
+}
+
+/* ---------- gnb 메뉴 : 얇은 밑줄이 그려지는 hover ---------- */
+.gnb a {
+  position: relative;
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+/* 1px 밑줄 : 평소엔 접혀 있다가 hover하면 왼쪽→오른쪽으로 그려짐 */
+.gnb a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  /* 사라질 때는 오른쪽으로 빠져나감 */
+  transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.gnb a:hover::after,
+.gnb a:focus-visible::after,
+.gnb a.is-active::after {
+  /* 서브페이지에서 현재 메뉴 표시용 */
+  transform: scaleX(1);
+  transform-origin: left center;
+  /* 나타날 때는 왼쪽에서 시작 */
+}
+
+/* 메뉴에 마우스를 올리면 나머지 메뉴는 살짝 흐려짐 */
+.gnb ul:hover a:not(:hover) {
+  opacity: 0.45;
+}
+
+
+/* =========================================================
+   섹션 1 : 히어로 슬라이드 배너
+   ========================================================= */
+.hero {
+  position: relative;
+  height: 1080px;
+  background: #000;
+  overflow: hidden;
+}
+
+/* ---------- 슬라이드 ---------- */
+.hero__slides {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  /* 이미지 가운데 배치 */
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.slide.active {
+  opacity: 1;
+}
+
+.slide img {
+  width: var(--banner-w);
+  height: 100%;
+  /* 히어로 높이(1080px)에 맞춤 */
+  object-fit: contain;
+  /* 이미지 전체가 보이도록 */
+  flex-shrink: 0;
+}
+
+/* ---------- 좌우 화살표 (영역 hover 시 표시) ---------- */
+.hero__arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero__arrow--prev {
+  left: 0;
+}
+
+.hero__arrow--next {
+  right: 0;
+}
+
+.hero__arrow svg {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.hero__arrow:hover svg {
+  opacity: 1;
+}
+
+/* ---------- 하단 진행선 ---------- */
+.hero__progress {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 3;
+  width: 950px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateX(-50%);
+}
+
+.hero__progress-fill {
+  display: block;
+  width: 25%;
+  height: 100%;
+  background: #fff;
+  transition: width 0.5s ease;
+}
+
+
+/* =========================================================
+   설명 박스 (왼쪽 아래)
+   ========================================================= */
+.info {
+  --box: #ead0e8;
+  /* JS가 슬라이드마다 변경 */
+  position: absolute;
+  left: 130px;
+  bottom: 90px;
+  z-index: 5;
+}
+
+/* 기본 : 박스 색상 원 + i */
+.info__toggle {
+  display: flex;
+  align-items: center;
+  transition: opacity 0.3s;
+}
+
+.info__icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--box);
+  color: #000;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+}
+
+/* hover : '상세정보 보기'가 오른쪽으로 펼쳐짐 */
+.info__label {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--box);
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0;
+  transition: max-width 0.4s ease, margin-left 0.4s ease, opacity 0.3s;
+}
+
+.info__toggle:hover .info__label {
+  max-width: 160px;
+  margin-left: 14px;
+  opacity: 1;
+}
+
+/* 클릭 : 박스 펼쳐짐 */
+.info__panel {
+  position: absolute;
+  border-radius: 10px;
+  left: 0;
+  bottom: 0;
+  width: 480px;
+  padding: 28px 28px 30px;
+  background: var(--box);
+  color: #000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+}
+
+.info.is-open .info__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.info.is-open .info__toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.info__close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.info__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.info__museum {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.info__date {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+/* 흰 박스 (모든 슬라이드 동일) */
+.info__hours {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.info__hours strong {
+  margin-right: 6px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   섹션 2 : 전시와 프로그램
+   ========================================================= */
+.program {
+  padding: 120px 0 120px;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+  /* 양끝 포스터가 화면 밖으로 잘리게 */
+}
+
+/* ---------- 상단 제목 영역 ---------- */
+.program__head {
+  position: relative;
+  width: calc(100% - var(--margin) * 2);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.program__title {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.program__desc {
+  margin-top: 16px;
+  font-size: 20px;
+  color: #333;
+}
+
+.program__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 121px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000;
+  font-size: 14px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.program__more:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* ---------- 탭 ---------- */
+.program__tabs {
+  display: flex;
+  width: 686px;
+  margin: 56px auto 0;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.program__tab {
+  position: relative;
+  flex: 1;
+  height: 56px;
+  font-size: 20px;
+  color: #555;
+  transition: color 0.3s;
+}
+
+.program__tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #000;
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+
+.program__tab.is-active {
+  color: #000;
+  font-weight: 600;
+}
+
+.program__tab.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ---------- 포스터 캐러셀 ---------- */
+.poster-stage {
+  --drag: 0px;
+  position: relative;
+  height: 745px;
+  margin-top: 45px;
+  /* 탭 밑줄 ~ 가운데 포스터 약 73px */
+  perspective: 2400px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  transition: opacity 0.3s;
+}
+
+.poster-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.poster-stage.is-switching {
+  opacity: 0;
+}
+
+.poster {
+  --tx: 0px;
+  --ry: 0deg;
+  --s: 1;
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  width: 496px;
+  height: 702px;
+  overflow: hidden;
+  background: #eee;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  transform: translateX(calc(-50% + var(--tx) + var(--drag))) rotateY(var(--ry)) scale(var(--s));
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.6s;
+}
+
+.poster-stage.is-dragging .poster {
+  transition: none;
+}
+
+.poster img {
+  display: block;
+  /* 이미지 아래 기본 틈 제거 */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  /* 파일 안의 흰 여백이 네모 밖으로 잘려 나가게 */
+  pointer-events: none;
+}
+
+/* 위치별 모양 : 0 = 가운데, ±1 = 양옆, ±2 = 바깥, ±3 = 대기(안 보임) */
+.poster[data-pos="0"] {
+  z-index: 5;
+}
+
+.poster[data-pos="-1"] {
+  --tx: -470px;
+  --ry: -35deg;
+  --s: 0.85;
+  z-index: 4;
+}
+
+.poster[data-pos="1"] {
+  --tx: 470px;
+  --ry: 35deg;
+  --s: 0.85;
+  z-index: 4;
+}
+
+.poster[data-pos="-2"] {
+  --tx: -805px;
+  --ry: -35deg;
+  --s: 0.7;
+  z-index: 3;
+}
+
+.poster[data-pos="2"] {
+  --tx: 805px;
+  --ry: 35deg;
+  --s: 0.7;
+  z-index: 3;
+}
+
+.poster[data-pos="-3"],
+.poster[data-pos="3"] {
+  --s: 0.6;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.poster[data-pos="-3"] {
+  --tx: -1100px;
+  --ry: -35deg;
+}
+
+.poster[data-pos="3"] {
+  --tx: 1100px;
+  --ry: 35deg;
+}
+
+/* ---------- 가운데 포스터 hover : 그라데이션 블러 + 설명 (확대 없음) ---------- */
+.poster__blur,
+.poster__shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 260px;
+  pointer-events: none;
+}
+
+/* 블러 4겹 : 아래로 갈수록 점점 더 흐려져요 */
+.poster__blur i {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(0);
+  -webkit-backdrop-filter: blur(0);
+  transition: backdrop-filter 0.5s ease, -webkit-backdrop-filter 0.5s ease;
+}
+
+.poster__blur i:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+}
+
+.poster__blur i:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+  mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+}
+
+.poster__blur i:nth-child(3) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+}
+
+.poster__blur i:nth-child(4) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 60%, #000 80%);
+  mask-image: linear-gradient(to bottom, transparent 60%, #000 80%);
+}
+
+.poster[data-pos="0"]:hover .poster__blur i:nth-child(1) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.poster[data-pos="0"]:hover .poster__blur i:nth-child(2) {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.poster[data-pos="0"]:hover .poster__blur i:nth-child(3) {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.poster[data-pos="0"]:hover .poster__blur i:nth-child(4) {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* 은은한 어두운 톤 (색감 보존용으로 아주 약하게) */
+.poster__shade {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12));
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.poster[data-pos="0"]:hover .poster__shade {
+  opacity: 1;
+}
+
+/* 설명 글자 */
+.poster__desc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 32px 32px;
+  color: #fff;
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.poster[data-pos="0"]:hover .poster__desc {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.poster__title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.poster__place {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.poster__date {
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+/* =========================================================
+   섹션 3 : 미술관
+   ========================================================= */
+.museum {
+  padding: 120px 0 146px;
+  /* 위쪽 40px → 120px (원하는 만큼 조절) */
+  background: #fff;
+  color: #000;
+}
+
+.museum__head,
+.museum__body {
+  width: calc(100% - var(--margin) * 2);
+  margin: 0 auto;
+}
+
+.museum__title {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.museum__desc {
+  margin-top: 16px;
+  font-size: 20px;
+  color: #333;
+}
+
+/* 12컬럼 그리드 : 사진 7칸(830px) + 목록 5칸(586px) */
+.museum__body {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  column-gap: var(--gutter);
+  margin-top: 36px;
+}
+
+/* ---------- 왼쪽 사진 ---------- */
+.museum__photos {
+  grid-column: span 7;
+  position: relative;
+  height: 729px;
+  /* 접힌 81px x 7 + 펼친 162px */
+  overflow: hidden;
+  background: #eee;
+}
+
+.museum__photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.museum__photos img.is-active {
+  opacity: 1;
+}
+
+/* ---------- 오른쪽 목록 ---------- */
+.museum__list {
+  grid-column: span 5;
+}
+
+.museum__item {
+  position: relative;
+  height: 81px;
+  /* 접힘 */
+  border-top: 1px solid #d0d0d0;
+  background: #f4f6f7;
+  /* 접힌 항목 배경 */
+  overflow: hidden;
+  transition: height 0.5s ease, background 0.5s ease;
+}
+
+.museum__item:last-child {
+  border-bottom: 1px solid #d0d0d0;
+}
+
+.museum__item.is-open {
+  height: 162px;
+  /* 펼침 */
+  background: #fff;
+  /* 열린 항목은 흰색 유지 */
+}
+
+/* 이름 + 버튼 : 접힘일 땐 가운데, 펼치면 살짝 위로 */
+.museum__name,
+.museum__btn {
+  position: absolute;
+  top: 41px;
+  transform: translateY(-50%);
+  transition: top 0.5s ease;
+}
+
+.museum__item.is-open .museum__name,
+.museum__item.is-open .museum__btn {
+  top: 44px;
+}
+
+.museum__name {
+  left: 32px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* + / « 버튼 */
+.museum__btn {
+  right: 32px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #333;
+  color: #333;
+}
+
+.museum__plus::before,
+.museum__plus::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1px;
+  background: #333;
+  transform: translate(-50%, -50%);
+}
+
+.museum__plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.museum__chev {
+  display: none;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+/* 펼쳐진 항목 : + 대신 « (장식, 클릭 동작 없음) */
+.museum__item.is-open .museum__plus {
+  display: none;
+}
+
+.museum__item.is-open .museum__chev {
+  display: block;
+}
+
+.museum__item.is-open .museum__btn {
+  cursor: default;
+}
+
+/* 펼쳐졌을 때만 보이는 주소 + 자세히 보기 */
+.museum__info {
+  position: absolute;
+  left: 32px;
+  top: 68px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s 0.3s;
+}
+
+.museum__item.is-open .museum__info {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.3s ease 0.2s, transform 0.3s ease 0.2s, visibility 0s 0s;
+}
+
+.museum__addr {
+  font-size: 14px;
+  line-height: 20px;
+  color: #666;
+}
+
+.museum__link {
+  display: inline-block;
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   섹션 4 : 소장품과 미술연구
+   ========================================================= */
+.collection {
+  position: relative;
+  height: 1080px;
+  padding: 0 120px;
+  display: grid;
+  grid-template-columns: 1fr 720px 1fr;
+  /* 왼쪽 글 / 가운데 육면체 / 오른쪽 목록 */
+  align-items: center;
+  background: #111;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* ---------- 왼쪽 글 ---------- */
+.collection__title {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.collection__desc {
+  margin-top: 28px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #ddd;
+}
+
+/* ---------- 육면체 ---------- */
+.cube-stage {
+  --w: 360px;
+  /* 면 가로 = 깊이 */
+  --h: 640px;
+  /* 면 세로 */
+  position: relative;
+  height: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2200px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.cube-stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* 바닥 그림자 */
+.cube-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: 560px;
+  height: 60px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), transparent 70%);
+  pointer-events: none;
+}
+
+.cube {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(-45deg);
+}
+
+.cube__face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  background: #222;
+  backface-visibility: hidden;
+  /* 뒤집힌 면은 안 보이게 */
+}
+
+.cube__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* 옆면 4개 : 90도씩 돌려서 둘러 세우기 */
+.cube__face--side:nth-child(1) {
+  transform: rotateY(0deg) translateZ(180px);
+}
+
+.cube__face--side:nth-child(2) {
+  transform: rotateY(90deg) translateZ(180px);
+}
+
+.cube__face--side:nth-child(3) {
+  transform: rotateY(180deg) translateZ(180px);
+}
+
+.cube__face--side:nth-child(4) {
+  transform: rotateY(270deg) translateZ(180px);
+}
+
+/* 위/아래 면 (정사각형) */
+.cube__face--top,
+.cube__face--bottom {
+  height: var(--w);
+  top: calc((var(--h) - var(--w)) / 2);
+  background: #1a1a1a;
+}
+
+.cube__face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+}
+
+.cube__face--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+}
+
+/* ---------- 오른쪽 목록 ---------- */
+.collection__list {
+  justify-self: end;
+  width: 466px;
+}
+
+.collection__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100px;
+  margin-bottom: 20px;
+  padding: 24px 32px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background 0.3s ease;
+}
+
+.collection__item h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.collection__item p {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #aaa;
+}
+
+/* 화살표 : 평소엔 숨김 */
+.collection__arrow {
+  flex-shrink: 0;
+  margin-left: 20px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* hover : 밝은 박스 + 화살표 */
+.collection__item:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.collection__item:hover .collection__arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* =========================================================
+   섹션 5 : 보도자료
+   ========================================================= */
+.press {
+  padding: 160px 0;
+  /* 위아래 흰 여백 */
+  background: #fff;
+  color: #000;
+}
+
+/* 회색 영역 */
+.press__inner {
+  padding: 80px 0 88px;
+  background: #f2f2f2;
+}
+
+/* ---------- 제목 영역 ---------- */
+.press__head {
+  position: relative;
+  width: calc(100% - var(--margin) * 2);
+  margin: 0 auto;
+}
+
+.press__title {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.press__desc {
+  margin-top: 12px;
+  font-size: 20px;
+  color: #333;
+}
+
+.press__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000;
+  font-size: 14px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.press__more:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* ---------- 카드 슬라이더 ---------- */
+.press__viewport {
+  position: relative;
+  margin-top: 40px;
+  overflow: hidden;
+  /* 화면 전체 너비 */
+  container-type: inline-size;
+}
+
+.press__track {
+  display: flex;
+  gap: 24px;
+  padding-left: var(--margin);
+  /* 첫 화면 시작 위치 (240px) */
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.press__card {
+  /* (전체 너비 - 간격 4개 96px - 양쪽 조각 80px) ÷ 3 */
+  flex: 0 0 calc((100cqw - 96px - 80px) / 3);
+}
+
+.press__thumb {
+  position: relative;
+  aspect-ratio: 464 / 330;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.press__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.press__card a:hover .press__thumb img {
+  transform: scale(1.04);
+}
+
+/* 번호표 */
+.press__no {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 0 12px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  background: #222;
+  color: #fff;
+  font-size: 13px;
+}
+
+.press__name {
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  /* 두 줄까지만, 넘으면 … */
+  line-clamp: 2;
+  /* 표준 속성 (경고 해결) */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.press__date {
+  margin-top: 12px;
+  font-size: 18px;
+  color: #777;
+}
+
+/* ---------- 화살표 ---------- */
+.press__arrow {
+  position: absolute;
+  /* 썸네일 높이(카드 가로 × 330/464)의 절반 = 이미지 세로 중앙 */
+  top: calc((100cqw - 176px) / 3 * 330 / 464 / 2);
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+  transition: opacity 0.3s, background 0.3s;
+}
+
+.press__arrow:hover {
+  background: #444;
+}
+
+.press__arrow--next {
+  right: 0;
+}
+
+.press__arrow--prev {
+  left: 0;
+}
+
+.press__arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   섹션 6 : 공지
+   ========================================================= */
+.notice {
+  padding: 140px 0 240px;
+  /* 아래쪽 160px → 240px */
+  background: #fff;
+  color: #000;
+}
+
+.notice__head,
+.notice__list {
+  width: calc(100% - var(--margin) * 2);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- 제목 ---------- */
+/* 제목 영역만 마진 안쪽 */
+.notice__head {
+  position: relative;
+  width: calc(100% - var(--margin) * 2);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.notice__title {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.notice__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000;
+  font-size: 14px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.notice__more:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* ---------- 목록 ---------- */
+/* ---------- 목록 : 선은 화면 끝에서 끝까지 ---------- */
+.notice__list {
+  width: 100%;
+  /* 마진 없이 전체 너비 */
+  margin-top: 28px;
+}
+
+.notice__list li {
+  border-top: 1px solid #333;
+}
+
+.notice__list li:last-child {
+  border-bottom: 1px solid #333;
+}
+
+.notice__row {
+  display: flex;
+  align-items: center;
+  height: 80px;
+  padding: 0 var(--margin);
+  /* 글자만 좌우 240px 안쪽으로 */
+}
+
+.notice__no {
+  flex: 0 0 122px;
+  /* 번호 칸 : 제목이 시작되는 위치 */
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.notice__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 길면 … 처리 */
+}
+
+.notice__date {
+  flex-shrink: 0;
+  margin-left: 40px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.notice__row:hover .notice__name {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   푸터
+   ========================================================= */
+.footer {
+  background: #111;
+  color: #fff;
+}
+
+.footer__inner {
+  width: calc(100% - var(--margin) * 2);
+  margin: 0 auto;
+  padding: 64px 0 56px;
+}
+
+/* ---------- SNS 아이콘 ---------- */
+.footer__sns {
+  display: flex;
+  gap: 16px;
+}
+
+.footer__sns a {
+  display: block;
+  width: 28px;
+  height: 28px;
+  opacity: 0.9;
+  transition: opacity 0.3s;
+}
+
+.footer__sns a:hover {
+  opacity: 1;
+}
+
+.footer__sns img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 주소 / 연락처 ---------- */
+.footer__info {
+  margin-top: 28px;
+  font-style: normal;
+  /* address 기본 기울임 제거 */
+  font-size: 14px;
+  line-height: 1.7;
+  color: #ddd;
+}
+
+.footer__info a {
+  text-decoration: underline;
+}
+
+.footer__info a:hover {
+  color: #fff;
+}
+
+/* ---------- 하단 : 로고 + 인증 마크 ---------- */
+.footer__bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 56px;
+}
+
+.footer__logo img {
+  height: 48px;
+}
+
+.footer__wa {
+  width: 80px;
+  height: auto;
+}
+
+/* ---------- 헤더 : 내리면 숨고, 올리면 흰 배경으로 나타남 ---------- */
+.header {
+  transition: color 0.3s, background-color 0.3s, transform 0.35s ease, visibility 0s;
+}
+
+.header.is-hidden {
+  transform: translateY(-100%);
+  visibility: hidden;
+  /* 숨은 동안 탭 키로도 안 잡히게 */
+  transition: color 0.3s, background-color 0.3s, transform 0.35s ease, visibility 0s 0.35s;
+}
+
+.header.is-solid {
+  background: #fff;
+  color: #000;
+  /* 흰 배경 위에서는 항상 검은 글자 */
+}
+
+.header.is-solid.is-white {
+  color: #000;
+}
+
+.header.is-solid .logo img {
+  filter: invert(1);
+  /* 로고도 검정으로 */
+}
+
+/* 육면체 아래 안내 글 */
+.cube-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* ---------- 마우스 포인터 : 점 ---------- */
+@media (hover: hover) and (pointer: fine) {
+
+  html.has-dot-cursor,
+  html.has-dot-cursor * {
+    cursor: none !important;
+    /* 기본 화살표 숨김 */
+  }
+
+  html.has-dot-cursor input,
+  html.has-dot-cursor textarea {
+    cursor: text !important;
+    /* 글자 입력 칸은 기본 커서 유지 */
+  }
+}
+
+.dot-cursor {
+  --dot-size: 8px;
+  /* 점 크기 : 숫자만 바꾸면 돼요 */
+  --dot-color: #000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  /* 헤더 위에도 보이게 */
+  box-sizing: border-box;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: 0 solid var(--dot-color);
+  border-radius: 50%;
+  background: var(--dot-color);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, width 0.25s ease, height 0.25s ease,
+    background-color 0.2s ease, border-color 0.2s ease, border-width 0.2s ease;
+  will-change: transform;
+}
+
+.dot-cursor.is-visible {
+  opacity: 1;
+}
+
+.dot-cursor.is-on-dark {
+  --dot-color: #fff;
+}
+
+/* 어두운 배경 위에서는 흰색 */
+.dot-cursor.is-big {
+  /* 링크·버튼 위에서는 속이 빈 동그라미로 커짐 */
+  width: 32px;
+  height: 32px;
+  border-width: 1.5px;
+  background: transparent;
+}
+
+/* 메인 페이지 모바일 레이아웃 */
+.menu-toggle,
+.museum__mobile-photo {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .home {
+    --margin: clamp(16px, 4vw, 40px);
+    --util-h: 26px;
+    --header-h: 46px;
+  }
+
+  /* 상단 유틸 메뉴와 햄버거 메뉴 */
+  .home .util-bar {
+    padding-inline: var(--margin);
+  }
+
+  .home .util-list {
+    gap: clamp(12px, 5vw, 24px);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .home .header {
+    grid-template-columns: 1fr auto;
+    padding-inline: var(--margin);
+  }
+
+  .home .logo img {
+    height: 28px;
+  }
+
+  .home .menu-toggle {
+    display: grid;
+    align-content: center;
+    justify-items: end;
+    gap: 4px;
+    width: 44px;
+    height: 44px;
+    color: inherit;
+  }
+
+  .home .menu-toggle span {
+    width: 15px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .home .menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .home .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .home .menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .home .header.is-menu-open {
+    transform: none;
+    visibility: visible;
+  }
+
+  .home .gnb {
+    display: none;
+    position: absolute;
+    grid-column: auto;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header-h) - var(--util-h));
+    overflow-y: auto;
+    padding: 8px var(--margin) 16px;
+    background: #111;
+    color: #fff;
+  }
+
+  .home .header.is-menu-open .gnb {
+    display: block;
+  }
+
+  .home .gnb ul {
+    display: grid;
+    gap: 0;
+  }
+
+  .home .gnb a {
+    display: block;
+    padding-block: 12px;
+    font-size: 16px;
+  }
+
+  /* 메인 배너 */
+  .home .hero {
+    height: clamp(400px, 117vw, 660px);
+  }
+
+  .home .slide {
+    padding-top: var(--header-h);
+  }
+
+  .home .slide img {
+    width: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .home .hero__progress {
+    display: none;
+  }
+
+  .home .hero__arrow {
+    top: auto;
+    bottom: 16px;
+    left: auto;
+    right: 8px;
+    width: 36px;
+    height: 44px;
+    transform: none;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 55%);
+  }
+
+  .home .hero__arrow--prev {
+    right: 48px;
+  }
+
+  .home .hero__arrow svg {
+    width: 9px;
+    height: 20px;
+    opacity: 1;
+  }
+
+  .home .hero__arrow polyline {
+    stroke: #fff;
+  }
+
+  .home .info {
+    left: var(--margin);
+    bottom: 23px;
+  }
+
+  .home .info.is-open .info__toggle {
+    visibility: hidden;
+  }
+
+  .home .info__panel {
+    width: clamp(200px, 64vw, 380px);
+    padding: 13px 11px 12px;
+    border-radius: 6px;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+
+  .home .info__title {
+    padding-right: 18px;
+    font-size: clamp(16px, 5vw, 24px);
+    overflow-wrap: anywhere;
+  }
+
+  .home .info__museum,
+  .home .info__date {
+    font-size: 11px;
+  }
+
+  .home .info__date {
+    font-weight: 700;
+  }
+
+  .home .info__close {
+    top: 8px;
+    right: 9px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .home .info__hours {
+    margin-top: 8px;
+    padding: 8px 9px;
+    font-size: clamp(9px, 2.05vw, 12px);
+    line-height: 1.65;
+  }
+
+  .home .info__hours strong {
+    margin-right: 3px;
+  }
+
+  /* 섹션 공통 제목과 설명 */
+  .home .program__title,
+  .home .museum__title,
+  .home .collection__title,
+  .home .press__title,
+  .home .notice__title {
+    font-size: clamp(20px, 5vw, 32px);
+  }
+
+  .home .program__desc,
+  .home .museum__desc,
+  .home .collection__desc,
+  .home .press__desc {
+    font-size: clamp(11px, 2.5vw, 16px);
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
+  /* 전시와 프로그램 */
+  .home .program {
+    padding: 32px 0 28px;
+  }
+
+  .home .program__desc {
+    max-width: 27em;
+    margin: 12px auto 0;
+  }
+
+  .home .program__more {
+    display: none;
+  }
+
+  .home .program__tabs {
+    width: calc(100% - 2 * var(--margin));
+    margin-top: 16px;
+  }
+
+  .home .program__tab {
+    height: 31px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .home .poster-stage {
+    --poster-width: min(40vw, 320px);
+    --poster-step: calc(var(--poster-width) * 1.02);
+    height: calc(var(--poster-width) * 702 / 496 + 20px);
+    margin-top: 36px;
+    perspective: 1000px;
+  }
+
+  .home .poster {
+    top: 0;
+    width: var(--poster-width);
+    height: auto;
+    aspect-ratio: 496 / 702;
+  }
+
+  .home .poster[data-pos="-1"] {
+    --tx: calc(-1 * var(--poster-step));
+    --ry: -28deg;
+    --s: .94;
+  }
+
+  .home .poster[data-pos="1"] {
+    --tx: var(--poster-step);
+    --ry: 28deg;
+    --s: .94;
+  }
+
+  .home .poster[data-pos="-2"],
+  .home .poster[data-pos="2"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .home .poster[data-pos="0"] .poster__desc {
+    padding: 0 10px 12px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .home .poster[data-pos="0"] .poster__shade {
+    opacity: 1;
+    background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+  }
+
+  .home .poster__title {
+    font-size: clamp(10px, 2.15vw, 16px);
+  }
+
+  .home .poster__place,
+  .home .poster__date {
+    margin-top: 3px;
+    font-size: clamp(8px, 1.6vw, 12px);
+  }
+
+  /* 미술관 아코디언 */
+  .home .museum {
+    padding: 36px 0 64px;
+  }
+
+  .home .museum__head {
+    text-align: center;
+  }
+
+  .home .museum__desc {
+    margin-top: 6px;
+  }
+
+  .home .museum__body {
+    display: block;
+    margin-top: 32px;
+  }
+
+  .home .museum__photos {
+    display: none;
+  }
+
+  .home .museum__item,
+  .home .museum__item.is-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    height: auto;
+    min-height: 50px;
+    padding-inline: clamp(12px, 5.2vw, 34px);
+    border-color: #222;
+    transition: background .3s;
+  }
+
+  .home .museum__item:last-child {
+    border-color: #222;
+  }
+
+  .home .museum__name {
+    position: static;
+    padding-block: 10px;
+    font-size: clamp(14px, 4vw, 23px);
+    font-weight: 700;
+    word-break: keep-all;
+    transform: none;
+  }
+
+  .home .museum__btn {
+    position: relative;
+    inset: auto;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    color: #fff;
+    background: linear-gradient(#777, #777) right center / 24px 24px no-repeat;
+    transform: none;
+  }
+
+  .home .museum__item.is-open .museum__btn {
+    top: auto;
+    cursor: pointer;
+    background-image: linear-gradient(#333, #333);
+  }
+
+  .home .museum__plus::before,
+  .home .museum__plus::after {
+    left: auto;
+    right: 12px;
+    width: 14px;
+    height: 2px;
+    background: #fff;
+    transform: translate(50%, -50%);
+  }
+
+  .home .museum__plus::after {
+    transform: translate(50%, -50%) rotate(90deg);
+  }
+
+  .home .museum__chev {
+    margin-left: 20px;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .home .museum__info {
+    display: none;
+    position: static;
+    grid-column: 1 / -1;
+    padding-bottom: 20px;
+  }
+
+  .home .museum__item.is-open .museum__info {
+    display: block;
+  }
+
+  .home .museum__mobile-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.11;
+    margin: 2px 0 10px;
+    object-fit: cover;
+  }
+
+  .home .museum__addr,
+  .home .museum__link {
+    font-size: 11px;
+  }
+
+  /* 소장품과 미술연구 */
+  .home .collection {
+    display: block;
+    height: auto;
+    padding: 56px var(--margin) 58px;
+  }
+
+  .home .collection__text {
+    text-align: center;
+  }
+
+  .home .collection__desc {
+    max-width: 27em;
+    margin: 10px auto 0;
+  }
+
+  .home .collection__desc br {
+    display: none;
+  }
+
+  .home .cube-stage {
+    --w: min(54vw, 320px);
+    --h: min(66vw, 440px);
+    height: calc(var(--h) + 54px);
+    margin-top: 10px;
+    perspective: 1100px;
+  }
+
+  .home .cube__face--side:nth-child(1) {
+    transform: rotateY(0deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .home .cube__face--side:nth-child(2) {
+    transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .home .cube__face--side:nth-child(3) {
+    transform: rotateY(180deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .home .cube__face--side:nth-child(4) {
+    transform: rotateY(270deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .home .cube-stage::after {
+    bottom: 5px;
+    width: 90%;
+  }
+
+  .home .cube-hint {
+    bottom: 0;
+    font-size: 10px;
+  }
+
+  .home .collection__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+    margin-top: 34px;
+  }
+
+  .home .collection__item {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 11px 12px;
+    background: #272727;
+  }
+
+  .home .collection__item h3 {
+    font-size: clamp(13px, 4vw, 22px);
+    word-break: keep-all;
+  }
+
+  .home .collection__item p {
+    margin-top: 4px;
+    font-size: clamp(10px, 2.5vw, 14px);
+    line-height: 1.4;
+  }
+
+  .home .collection__arrow {
+    display: none;
+  }
+
+  /* 보도자료 가로 스크롤 */
+  .home .press {
+    padding: 74px 0 0;
+  }
+
+  .home .press__inner {
+    padding: 28px 0;
+    background: #ededed;
+  }
+
+  .home .press__head {
+    padding-right: 56px;
+  }
+
+  .home .press__desc {
+    margin-top: 5px;
+  }
+
+  .home .press__more,
+  .home .notice__more {
+    width: 48px;
+    height: 22px;
+    background: #fff;
+    color: #111;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .home .press__more {
+    top: auto;
+    bottom: 0;
+  }
+
+  .home .press__viewport {
+    margin-top: 17px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin);
+  }
+
+  .home .press__track {
+    gap: 8px;
+    padding-inline: var(--margin);
+  }
+
+  .home .press__card {
+    flex-basis: min(69vw, 490px);
+    scroll-snap-align: start;
+  }
+
+  .home .press__arrow {
+    display: none;
+  }
+
+  .home .press__no {
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .home .press__name {
+    margin-top: 9px;
+    font-size: clamp(12px, 3vw, 18px);
+  }
+
+  .home .press__date {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  /* 공지와 푸터 */
+  .home .notice {
+    padding: 66px 0 63px;
+  }
+
+  .home .notice__list {
+    margin-top: 18px;
+  }
+
+  .home .notice__row {
+    height: 45px;
+    gap: clamp(6px, 2.4vw, 16px);
+  }
+
+  .home .notice__no {
+    flex: 0 0 clamp(20px, 6.3vw, 44px);
+  }
+
+  .home .notice__date {
+    margin-left: 0;
+    white-space: nowrap;
+  }
+
+  .home .notice__no,
+  .home .notice__date {
+    font-size: clamp(10px, 2.55vw, 14px);
+    font-weight: 600;
+  }
+
+  .home .notice__name {
+    font-size: clamp(11px, 3vw, 18px);
+    font-weight: 600;
+  }
+
+  .home .footer__inner {
+    padding: 33px 0 39px;
+  }
+
+  .home .footer__sns {
+    gap: 11px;
+  }
+
+  .home .footer__sns a {
+    width: 20px;
+    height: 20px;
+  }
+
+  .home .footer__info {
+    margin-top: 16px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .home .footer__bottom {
+    align-items: center;
+    gap: 16px;
+    margin-top: 105px;
+  }
+
+  .home .footer__logo img {
+    width: min(46vw, 290px);
+    height: auto;
+  }
+
+  .home .footer__wa {
+    width: min(19vw, 118px);
+  }
+}
+
+@media (max-width: 1024px) {
+
+  .home .poster[data-pos="0"] .poster__shade,
+  .home .poster[data-pos="0"] .poster__blur {
+    display: none;
+  }
+
+  .home .poster[data-pos="0"] .poster__desc {
+    padding: 16px 10px 10px;
+    background: linear-gradient(to bottom,
+        rgb(250 248 246 / 0%),
+        rgb(250 248 246 / 90%) 38%,
+        rgb(250 248 246 / 96%));
+    color: #222;
+    text-shadow: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .home .cube-stage {
+    --cube-tilt: 0deg;
+    --w: min(51vw, 320px);
+    --h: min(69vw, 440px);
+    height: calc(var(--h) + 60px);
+    margin-top: 24px;
+    padding-bottom: 30px;
+    perspective: 900px;
+    perspective-origin: 50% calc(50% - 15px);
+  }
+
+  .home .cube-stage::after {
+    bottom: 12px;
+  }
+
+  .home .cube-hint {
+    position: static;
+    margin: 8px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #aaa;
+  }
+}
+
+@media (max-width: 1024px) {
+
+  /* 1. 큐브 작품 전체가 보이도록 */
+  .home .cube-stage {
+    height: calc(var(--h) + 110px);
+    padding-bottom: 0;
+    perspective: 1200px;
+    perspective-origin: center;
+  }
+
+  .home .cube__face--side img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* 작품 아래쪽을 가리던 그림자 제거 */
+  .home .cube-stage::after {
+    display: none;
+  }
+
+  /* 2. 가운데 포스터에 데스크톱과 같은 단계별 블러 적용 */
+  .home .poster[data-pos="0"] .poster__blur {
+    display: block;
+  }
+
+  .home .poster[data-pos="0"] .poster__blur i:nth-child(1) {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  .home .poster[data-pos="0"] .poster__blur i:nth-child(2) {
+    -webkit-backdrop-filter: blur(70px);
+    backdrop-filter: blur(70px);
+  }
+
+  .home .poster[data-pos="0"] .poster__blur i:nth-child(3) {
+    -webkit-backdrop-filter: blur(70px);
+    backdrop-filter: blur(70px);
+  }
+
+  .home .poster[data-pos="0"] .poster__blur i:nth-child(4) {
+    -webkit-backdrop-filter: blur(70px);
+    backdrop-filter: blur(70px);
+  }
+
+  /* 이전 흰색 배경을 제거하고 데스크톱처럼 흰 글자 사용 */
+  .home .poster[data-pos="0"] .poster__desc {
+    background: none;
+    color: #fff;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 65%);
+  }
+}
+
+@media (max-width: 1024px) {
+
+  /* 기존 단계별 블러 끄기 */
+  .home .poster[data-pos="0"] .poster__blur i {
+    display: none;
+  }
+
+  /* 포스터 아래 36%에만 블러 적용 */
+  .home .poster[data-pos="0"] .poster__blur {
+    display: block;
+    position: absolute;
+    inset: 50% 0 0;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%);
+    mask-image: linear-gradient(to bottom, transparent, #000 55%);
+    background: rgb(125 108 104 / 18%);
+  }
+
+  .home .poster[data-pos="0"] .poster__shade {
+    display: none;
+  }
+
+  /* 흰 글자는 그대로 두고 그림자만 제거 */
+  .home .poster[data-pos="0"] .poster__desc {
+    z-index: 2;
+    background: none;
+    color: #fff;
+    text-shadow: none;
+  }
+}
+
